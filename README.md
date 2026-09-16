@@ -14,3 +14,12 @@ Environment Variables:
 - `ALPHA_VANTAGE_API_KEY` 必須（TRADE/INVEST。取得失敗時は一部fallbackあり）
 
 `index.html` がルートにある状態でVercelへデプロイしてください。
+
+## Ver.2.7 成長設計
+- 各ENGINEの提案時点の入力・予測・モデルVersionを保存する `engine_predictions`
+- 後から実結果・評価指標を紐付ける `engine_outcomes`
+- EDGE: BET数 / 的中率 / 回収率 / 条件別成績へ拡張
+- TRADE: 勝率 / 累計損益 / Profit Factor / 最大DD / ベンチマーク比較へ拡張
+- INVEST: STACK配分 vs オルカン/S&P500等のベンチマーク
+- ALLOCATION: 計画資産形成額 vs 実績から月間形成能力を学習
+- 短期成績でルールを即変更せず、学習用と検証用を分離する前提
