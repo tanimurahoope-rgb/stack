@@ -1,14 +1,32 @@
-
-(()=>{const c=window.supabase.createClient(STACK_CONFIG.supabaseUrl,STACK_CONFIG.supabaseKey);
-window.DB={c,
-session:async()=> (await c.auth.getSession()).data.session,
-user:async()=> (await c.auth.getUser()).data.user,
-signIn:(email,password)=>c.auth.signInWithPassword({email,password}),
-signUp:(email,password)=>c.auth.signUp({email,password}),
-signOut:()=>c.auth.signOut(),
-list:async(t,o='created_at')=>{let {data,error}=await c.from(t).select('*').order(o,{ascending:false});if(error)throw error;return data},
-add:async(t,r)=>{let u=await DB.user();if(!u)throw Error('ログインが必要です');let {data,error}=await c.from(t).insert({...r,user_id:u.id}).select().single();if(error)throw error;return data},
-upd:async(t,id,r)=>{let {data,error}=await c.from(t).update(r).eq('id',id).select().single();if(error)throw error;return data},
-del:async(t,id)=>{let {error}=await c.from(t).delete().eq('id',id);if(error)throw error},
-alloc:async(r)=>{let u=await DB.user();let {data,error}=await c.from('allocation_settings').upsert({...r,user_id:u.id},{onConflict:'user_id'}).select().single();if(error)throw error;return data}
-}})();
+(()=>{
+const C=window.STACK_CONFIG||{};
+const base=(C.supabaseUrl||'').replace(/\/$/,'')+'/rest/v1';
+const key=C.supabaseKey||'';
+const headers=()=>({'apikey':key,'Authorization':'Bearer '+key,'Content-Type':'application/json','Prefer':'return=representation'});
+async function req(path,opt={}){
+ if(!C.supabaseUrl||!key) throw new Error('Supabase設定がありません');
+ const r=await fetch(base+path,{...opt,headers:{...headers(),...(opt.headers||{})},cache:'no-store'});
+ const text=await r.text();let data;try{data=text?JSON.parse(text):[]}catch{data=text}
+ if(!r.ok) throw new Error((data&&data.message)||('DB HTTP '+r.status));
+ return data;
+}
+const DB={
+ async list(table,order){
+  const q='?select=*'+(order?'&order='+encodeURIComponent(order)+'.desc':'');
+  const x=await req('/'+table+q);return Array.isArray(x)?x:[];
+ },
+ async add(table,row){
+  const x=await req('/'+table,{method:'POST',body:JSON.stringify(row)});return Array.isArray(x)?x[0]:x;
+ },
+ async upd(table,id,patch){
+  const x=await req('/'+table+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify(patch)});return Array.isArray(x)?x[0]:x;
+ },
+ async del(table,id){return req('/'+table+'?id=eq.'+encodeURIComponent(id),{method:'DELETE'});},
+ async alloc(row){
+  const current=await this.list('allocation_settings');
+  if(current[0]?.id)return this.upd('allocation_settings',current[0].id,row);
+  return this.add('allocation_settings',row);
+ }
+};
+window.DB=DB;
+})();
