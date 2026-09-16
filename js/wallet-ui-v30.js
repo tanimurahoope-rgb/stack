@@ -1,0 +1,4 @@
+(()=>{
+const $=s=>document.querySelector(s),yen=n=>"¥"+Math.round(Number(n||0)).toLocaleString("ja-JP");
+const b=$("#mwCalc");if(!b)return;b.onclick=async()=>{const e=$("#mwResult");e.innerHTML="時価取得中…";try{const j=await StackMarketWallet.value($("#mwKind").value,$("#mwSymbol").value.trim(),Number($("#mwQty").value||0)),cost=Number($("#mwCost").value||0),p=j.value-cost;e.innerHTML=`<div class="position-row"><span>現在価値</span><strong>${yen(j.value)}</strong></div><div class="position-row"><span>1単位価格</span><strong>${yen(j.price)}</strong></div><div class="position-row"><span>取得総額との差</span><strong class="${p>=0?"plus":"minus"}">${p>=0?"+":""}${yen(p)}</strong></div><p class="muted">${j.source}から取得。次版でこの設定をWALLET本体へ保存し、HOME純資産へ自動反映します。</p>`}catch(err){e.innerHTML=`<b>取得失敗</b><p class="muted">${err.message}</p>`}};
+})();
