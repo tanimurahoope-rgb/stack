@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>STACK.</title><link rel="stylesheet" href="./css/style.css"></head><body>
 <div id="toast" class="toast" aria-live="polite"></div>
 <main class="app" id="mainApp">
-<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.2.8.2</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
+<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.2.9.2</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
 <nav id="nav"><button class="active" data-page="home">ホーム</button><button data-page="wallet">財布</button><button data-page="invest">長期投資</button><button data-page="trade">TRADE</button><button data-page="fx">FX</button><button data-page="crypto">CRYPTO</button><button data-page="edge">EDGE</button><button data-page="learn">成長</button></nav>
 
 <section id="home" class="page active"><div class="page-refresh"><button class="btn page-reload" data-kind="home">↻ 今日の情報に更新</button><span id="lastUpdated" class="muted"></span></div>
@@ -46,8 +46,35 @@
   </div>
 </section>
 
-<section id="edge" class="page"><div class="section"><div class="page-refresh"><h2>EDGE｜地方競馬 複勝100円</h2><button class="btn page-reload" data-kind="edge">↻ 今日の地方競馬を再解析</button></div><p class="muted">競馬場・馬・確率・期待値を自分で入力しません。開催・出走・過去成績・オッズを取得し、条件通過だけ表示する設計です。</p><div class="card edge"><div class="row"><div><div class="label">TODAY'S EDGE</div><div class="value">システムが探す</div></div><div>累計回収率 <strong id="edgeRoi">—</strong></div></div><button class="btn" id="scanEdge" type="button">今日のEDGEを解析</button><div id="edgeEngine" class="watch"><b>EDGE ENGINE</b><p>NAR公式データを確認中…</p></div><div id="edgeHistory"></div></div></div></section>
-<footer>STACK. Ver.2.8.2 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
+<section id="edge" class="page">
+  <div class="section">
+    <div class="section-title-row">
+      <div><h2>EDGE｜地方競馬 複勝100円</h2><p>候補探索 → 発走前FINAL判定 → 購入LOCK → 結果回収 → 成績学習まで自動で回します。</p></div>
+      <button class="btn page-reload" data-kind="edge">↻ 今日の地方競馬を再解析</button>
+    </div>
+    <div class="card">
+      <div class="edge-head"><div><div class="label">TODAY'S EDGE</div><h2>購入順</h2></div><div><span class="pill">複勝100円固定</span></div></div>
+      <div id="edgeEngine"><b>EDGE ENGINE</b><p class="muted">開催・発走時刻・オッズ・過去条件を取得します。</p></div>
+    </div>
+    <div class="grid two">
+      <div class="card">
+        <div class="label">MY BETS｜購入済み</div>
+        <div id="myBets"><div class="empty">本日の購入済み馬券はありません。</div></div>
+      </div>
+      <div class="card">
+        <div class="label">PERFORMANCE</div>
+        <div class="position-row"><span>累計回収率</span><strong id="edgeRoi">—</strong></div>
+        <div class="position-row"><span>BET数</span><strong id="edgeBetCount">0</strong></div>
+        <div class="position-row"><span>的中率</span><strong id="edgeHitRate">—</strong></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">EDGE HISTORY</div>
+      <div id="edgeHistory"></div>
+    </div>
+  </div>
+</section>
+<footer>STACK. Ver.2.9.2 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
 <section id="learn" class="page">
   <div class="section">
     <div class="section-title-row"><div><h2>成長｜PERFORMANCE & LEARNING</h2><p>提案時点の予測と、その後の実結果をセットで保存し、各ENGINEの精度を育てます。</p></div><button class="btn page-reload" data-kind="learn">↻ 成績を再計算</button></div>
@@ -66,4 +93,4 @@
 </section>
 
 </main>
-<script src="./js/local-db.js"></script><script src="./js/allocation.js"></script><script src="./js/app-v28.js?v=280"></script></body></html>
+<script src="./js/local-db.js"></script><script src="./js/allocation.js"></script><script src="./js/app-v29.js?v=290"></script></body></html>

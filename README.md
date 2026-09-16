@@ -32,3 +32,12 @@ Environment Variables:
 - 条件不足やイベント警戒時間は NO TRADE
 - 条件通過時は方向、投入上限、ENTRY、利確、損切、時間EXITを簡潔に表示
 - 将来のLEARNING: 通貨ペア別 / LONG-SHORT別 / 時間帯別 / イベント別の勝率・PF・DD
+
+## Ver.2.9 EDGE execution loop
+- 発走時刻を候補データとして扱う
+- WATCH / FINAL BUY / CLOSED を分離
+- FINALは発走15分前以内、購入目安は発走5分前まで
+- 購入順は FINAL → 発走が近い → EV の順
+- 「購入した｜LOCK」で購入時点の馬・オッズ・推定確率・EVを edge_bets に固定保存
+- MY BETSで候補変動後も購入済みを保持
+- 結果・払戻データが入るとBET数・的中率・回収率へ反映

@@ -1,3 +1,12 @@
+
+function edgeStatus(postTimeJst){
+  if(!postTimeJst)return {status:'WATCH',minutes:null,buyBy:null};
+  const now=Date.now(), post=new Date(postTimeJst).getTime(), mins=Math.floor((post-now)/60000);
+  const buyBy=new Date(post-5*60000).toISOString();
+  if(mins<=0)return {status:'CLOSED',minutes:mins,buyBy};
+  if(mins<=15)return {status:'FINAL',minutes:mins,buyBy};
+  return {status:'WATCH',minutes:mins,buyBy};
+}
 const VENUES=[['門別','36'],['大井','20'],['名古屋','24'],['園田','27']];
 const strip=s=>s.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
 async function text(url){const r=await fetch(url,{headers:{'user-agent':'Mozilla/5.0 STACK-personal-research/2.6'}});if(!r.ok)throw Error('NAR '+r.status);return await r.text()}
