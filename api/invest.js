@@ -1,5 +1,10 @@
 const FUNDS=[
-{name:'eMAXIS Slim 全世界株式（オール・カントリー）',weight:.60,role:'コア｜世界株式へ広く分散'},
-{name:'eMAXIS Slim 米国株式（S&P500）',weight:.25,role:'成長枠｜米国大型株を上乗せ'},
-{name:'eMAXIS Slim バランス（8資産均等型）',weight:.15,role:'安定化｜株式・債券・REITへ分散'}];
-export default async function handler(req,res){const budget=Math.max(0,Number(req.query.budget||0));let used=0;const plan=FUNDS.map((f,i)=>{const amount=i===FUNDS.length-1?budget-used:Math.floor(budget*f.weight/100)*100;used+=amount;return{...f,amount}});res.setHeader('Cache-Control','s-maxage=3600, stale-while-revalidate=86400');res.json({ok:true,source:'PayPay銀行取扱確認済みファンドを使うSTACK標準モデル',budget,plan,note:'全世界株をコア、S&P500を成長枠、8資産均等型を値動き分散枠として組み合わせた長期積立モデルです。将来の利益を保証するものではありません。'})}
+ {name:'eMAXIS Slim 全世界株式（オール・カントリー）',proxy:'VT',base:.60,role:'コア｜世界株式'},
+ {name:'eMAXIS Slim 米国株式（S&P500）',proxy:'SPY',base:.25,role:'成長｜米国株式'},
+ {name:'eMAXIS Slim バランス（8資産均等型）',proxy:'BND',base:.15,role:'安定化｜分散資産'}
+];
+async function series(s,key){const u=`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${s}&outputsize=compact&apikey=${key}`;const j=await fetch(u).then(r=>r.json()),ts=j['Time Series (Daily)'];if(!ts)return null;return Object.keys(ts).sort().reverse().slice(0,60).map(d=>({date:d,close:+ts[d]['4. close']}))}
+async function stooq(s){const e=new Date(),b=new Date(e.getTime()-140*864e5),f=d=>d.toISOString().slice(0,10).replaceAll('-','');const txt=await fetch(`https://stooq.com/q/d/l/?s=${s.toLowerCase()}.us&i=d&d1=${f(b)}&d2=${f(e)}`,{headers:{'user-agent':'Mozilla/5.0'}}).then(r=>r.text());return txt.trim().split(/\r?\n/).slice(1).map(l=>{const [date,,,,close]=l.split(',');return{date,close:+close}}).filter(x=>x.close).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60)}
+export default async function handler(req,res){res.setHeader('Cache-Control','s-maxage=1800, stale-while-revalidate=21600');const budget=Math.max(0,Number(req.query.budget||0)),key=process.env.ALPHA_VANTAGE_API_KEY,market=[];for(const f of FUNDS){let r=null;try{if(key)r=await series(f.proxy,key);if(!r?.length)r=await stooq(f.proxy)}catch{}const c=r?.[0]?.close||0,c20=r?.[20]?.close||c;market.push({label:f.proxy,change20:c20?c/c20-1:0,asOf:r?.[0]?.date||null})}
+ const vt=market[0]?.change20||0,sp=market[1]?.change20||0,bnd=market[2]?.change20||0;let w=[.60,.25,.15],regime='標準配分';if(vt<-.05&&sp<-.05){w=[.50,.20,.30];regime='リスク抑制'}else if(vt>.05&&sp>.05&&bnd<=.03){w=[.60,.30,.10];regime='株式優位'}
+ let used=0;const plan=FUNDS.map((f,i)=>{const amount=i===FUNDS.length-1?budget-used:Math.floor(budget*w[i]/100)*100;used+=amount;return{name:f.name,weight:w[i],amount,reason:`${f.role}｜20営業日 ${market[i].change20>=0?'+':''}${(market[i].change20*100).toFixed(1)}%`}});res.json({ok:true,regimeLabel:regime,budget,plan,market,note:'市場環境はVT・SPY・BNDを代理指数として判定。長期積立の土台を崩さず、傾きだけ小さく調整します。'});}
