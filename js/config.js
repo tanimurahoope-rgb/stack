@@ -1,0 +1,1 @@
+window.STACK_CONFIG={supabaseUrl:'https://bzwnsldlyyirbietkhaz.supabase.co',supabaseKey:'sb_publishable_mSQlPv_j91sxTs8ggGnfig_vUotbs9W'};
