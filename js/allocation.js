@@ -1,0 +1,1 @@
+window.StackAllocation={calculate(total){total=Math.max(0,Number(total)||0);const debt=StackWallet.totals().debt;let repay=debt>0?Math.min(30000,total):0,remain=total-repay,cash=Math.min(40000,remain);remain-=cash;return{repay,cash,invest:remain}}};

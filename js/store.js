@@ -1,0 +1,1 @@
+window.StackStore={wallets:[{id:1,name:'生活防衛資金',type:'cash',amount:0},{id:2,name:'Hustle借入',type:'debt',amount:400000}],reset(){this.wallets=[{id:1,name:'生活防衛資金',type:'cash',amount:0},{id:2,name:'Hustle借入',type:'debt',amount:400000}]}};

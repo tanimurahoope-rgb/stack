@@ -1,0 +1,1 @@
+window.StackTrade={plan(budget){const b=Math.max(0,Number(budget)||0);if(!b)return[];const a=Math.round(b*.5),c=Math.round(b*.3);return[{name:'候補 A',amount:a,rule:'利確 +4% / 損切 −2% / 3営業日でEXIT'},{name:'候補 B',amount:c,rule:'利確 +3% / 損切 −1.5% / 翌日引けでEXIT'},{name:'CASH',amount:b-a-c,rule:'条件が弱い資金は使わない'}]}};
