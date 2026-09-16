@@ -23,3 +23,12 @@ Environment Variables:
 - INVEST: STACK配分 vs オルカン/S&P500等のベンチマーク
 - ALLOCATION: 計画資産形成額 vs 実績から月間形成能力を学習
 - 短期成績でルールを即変更せず、学習用と検証用を分離する前提
+
+## Ver.2.8 FX EVENT ENGINE
+- TRADEとは別にFXページを追加
+- ユーザー入力は「FX資金上限」「1回の最大許容損失」のみ
+- Alpha Vantage FX_DAILY + NEWS_SENTIMENT をサーバー側で取得
+- USD/JPYのトレンド、ATR、5日/20日変化、マクロニュース文脈を解析
+- 条件不足やイベント警戒時間は NO TRADE
+- 条件通過時は方向、投入上限、ENTRY、利確、損切、時間EXITを簡潔に表示
+- 将来のLEARNING: 通貨ペア別 / LONG-SHORT別 / 時間帯別 / イベント別の勝率・PF・DD
