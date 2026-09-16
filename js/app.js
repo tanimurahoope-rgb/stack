@@ -17,36 +17,44 @@ dates();auth()})();
 
 
 
-// Ver.2.3 automatic data layer
+// Ver.2.4 automatic data + decision layer
 (()=>{
  const $=s=>document.querySelector(s), yen=n=>'¥'+Math.round(Number(n||0)).toLocaleString('ja-JP');
- let cryptoCache=null;
+ let cryptoCache=null,tradeCache=null,edgeCache=null;
+ const pct=n=>(Number(n||0)*100).toFixed(1)+'%';
+ async function getJSON(url){const r=await fetch(url);const j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw Object.assign(new Error(j.message||('HTTP '+r.status)),{payload:j});return j}
  async function crypto(){
-   const el=$('#cryptoEngine'); if(el)el.innerHTML='<b>取得中…</b>';
-   try{
-     const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=jpy&ids=bitcoin,ethereum,solana&price_change_percentage=24h');
-     if(!r.ok)throw new Error('CoinGecko '+r.status);
-     cryptoCache=await r.json();
-     const rows=cryptoCache.map(x=>`<div class="position-row"><div><strong>${x.name}</strong><div class="muted">24h ${x.price_change_percentage_24h>=0?'+':''}${x.price_change_percentage_24h.toFixed(2)}% / 出来高 ${yen(x.total_volume)}</div></div><div class="right"><strong>${yen(x.current_price)}</strong></div></div>`).join('');
-     if(el)el.innerHTML='<b>CRYPTO ENGINE｜LIVE</b>'+rows+'<p class="muted">価格・24h変動・出来高を自動取得。売買指示はせず、長期配分判断の材料として使用します。</p>';
-     const btc=cryptoCache.find(x=>x.id==='bitcoin'),eth=cryptoCache.find(x=>x.id==='ethereum');
-     if($('#marketBtc')&&btc)$('#marketBtc').textContent=yen(btc.current_price)+' ('+(btc.price_change_percentage_24h>=0?'+':'')+btc.price_change_percentage_24h.toFixed(2)+'%)';
-     if($('#marketEth')&&eth)$('#marketEth').textContent=yen(eth.current_price)+' ('+(eth.price_change_percentage_24h>=0?'+':'')+eth.price_change_percentage_24h.toFixed(2)+'%)';
-   }catch(e){if(el)el.innerHTML='<b>CoinGecko取得失敗</b><p class="muted">更新ボタンで再試行してください。</p>'}
+   const el=$('#cryptoEngine'); if(el)el.innerHTML='<b>CRYPTO ENGINE｜取得中…</b>';
+   try{const j=await getJSON('/api/crypto');cryptoCache=j.data||[];
+     const rows=cryptoCache.map(x=>`<div class="position-row"><div><strong>${x.name}</strong><div class="muted">24h ${x.price_change_percentage_24h>=0?'+':''}${Number(x.price_change_percentage_24h||0).toFixed(2)}% / 出来高 ${yen(x.total_volume)}</div></div><div class="right"><strong>${yen(x.current_price)}</strong></div></div>`).join('');
+     if(el)el.innerHTML='<b>CRYPTO ENGINE｜LIVE</b>'+rows+'<p class="muted">CoinGecko市場データを自動取得。長期配分の材料として使用します。</p>';
+     const btc=cryptoCache.find(x=>x.id==='bitcoin'),eth=cryptoCache.find(x=>x.id==='ethereum');if($('#marketBtc')&&btc)$('#marketBtc').textContent=yen(btc.current_price);if($('#marketEth')&&eth)$('#marketEth').textContent=yen(eth.current_price);
+   }catch(e){if(el)el.innerHTML='<b>CRYPTO取得失敗</b><p class="muted">更新ボタンで再試行してください。</p>'}
  }
- function trade(){
-   const el=$('#tradeEngine'),b=Number($('#tradeBudget')?.value||0); if(!el)return;
-   el.innerHTML=`<b>TRADE ENGINE</b><div class="main">今日の上限 ${yen(b)}</div><div class="watch"><strong>株価データコネクタ：未接続</strong><p class="muted">ここは入力させません。株価・出来高・過去OHLCVをAPIから自動取得して、候補・ENTRY・利確・損切・時間EXITを計算する場所です。データAPI接続まではNO TRADEとします。</p></div><div class="main">NO TRADE</div>`;
+ function tradePlan(x,budget){
+   const atrPct=x.price?x.atr/x.price:0.02;const risk=Math.max(.012,Math.min(.04,atrPct*1.15));const reward=risk*1.8;
+   const entry=x.price,stop=entry*(1-risk),take=entry*(1+reward);const weight=Math.max(0,(x.score-60)/40);return {...x,entry,stop,take,weight,budget};
  }
- function edge(){
-   const el=$('#edgeEngine'); if(!el)return;
-   el.innerHTML='<b>EDGE ENGINE</b><div class="watch"><strong>地方競馬データコネクタ：構築中</strong><p class="muted">開催・出走馬・過去走・オッズをシステム側で取得するまで、ユーザー入力による疑似判定は行いません。</p></div><div class="main">NO BET</div>';
+ async function trade(){
+   const el=$('#tradeEngine'),b=Number($('#tradeBudget')?.value||0);if(!el)return;el.innerHTML='<b>TRADE ENGINE｜市場スキャン中…</b>';
+   try{const j=await getJSON('/api/market');tradeCache=j.data||[];const qualified=tradeCache.filter(x=>x.score>=72).slice(0,3);
+     if(!qualified.length){el.innerHTML=`<b>TRADE ENGINE</b><div class="main">NO TRADE</div><p class="muted">本日のスキャンで基準スコア72以上なし。${yen(b)}はCASH待機。</p>`;return}
+     const plans=qualified.map(x=>tradePlan(x,b));const sw=plans.reduce((a,x)=>a+x.weight,0)||1;let used=0;
+     const html=plans.map(x=>{const amount=Math.floor((b*.7*x.weight/sw)/100)*100;used+=amount;return `<div class="position-row"><div><strong>${x.symbol}｜Score ${x.score}</strong><div class="muted">5日 ${pct(x.ret5)} / 20日 ${pct(x.ret20)} / 出来高比 ${x.volumeRatio.toFixed(2)}</div></div><div class="right"><strong>${yen(amount)}</strong><div class="muted">ENTRY ${x.entry.toFixed(2)} / 利確 ${x.take.toFixed(2)} / 損切 ${x.stop.toFixed(2)}</div></div></div>`}).join('');
+     el.innerHTML=`<b>TRADE ENGINE｜${j.source}</b>${html}<div class="position-row"><div><strong>CASH待機</strong><div class="muted">条件が変わるまで使わない</div></div><div class="right"><strong>${yen(Math.max(0,b-used))}</strong></div></div><p class="muted">日足トレンド・出来高・ATRから機械計算。価格データはリアルタイム保証ではありません。更新時に再計算します。</p>`;
+   }catch(e){const noKey=e.payload?.code==='NO_KEY';el.innerHTML=`<b>TRADE ENGINE</b><div class="main">NO TRADE</div><p class="muted">${noKey?'株価APIキー未設定。Vercelに ALPHA_VANTAGE_API_KEY を1回設定すると自動スキャンが有効になります。':'市場データ取得に失敗しました。'} データがない状態で推測は出しません。</p>`}
+ }
+ async function edge(){
+   const el=$('#edgeEngine');if(!el)return;el.innerHTML='<b>EDGE ENGINE｜NAR公式データ解析中…</b><p class="muted">本日の開催・出走・複勝オッズを取得しています。</p>';
+   try{const j=await getJSON('/api/edge');edgeCache=j;const cs=j.candidates||[];
+     if(!cs.length){el.innerHTML=`<b>EDGE ENGINE｜${j.source}</b><div class="main">NO BET</div><p class="muted">${j.scanned}頭相当を解析。現在の初期条件を通過する候補なし。</p>`;return}
+     el.innerHTML=`<b>EDGE ENGINE｜TODAY'S EDGE</b>`+cs.map((x,i)=>`<div class="position-row"><div><strong>${i+1}. ${x.venue} ${x.race}R #${x.no} ${x.name}</strong><div class="muted">複勝 ${x.placeLow.toFixed(1)}–${x.placeHigh.toFixed(1)} / 推定 ${pct(x.modelProb)} / EV ${x.ev.toFixed(2)}</div></div><div class="right"><strong>複勝100円</strong></div></div>`).join('')+`<p class="muted">${j.warning}</p>`;
+   }catch(e){el.innerHTML='<b>EDGE ENGINE</b><div class="main">NO BET</div><p class="muted">NAR公式データを取得できませんでした。データなしで候補は作りません。</p>'}
  }
  async function fx(){try{const r=await fetch('https://api.frankfurter.app/latest?from=USD&to=JPY').then(r=>r.json());if($('#marketFx'))$('#marketFx').textContent=Number(r.rates.JPY).toFixed(2)}catch(e){}}
- async function refresh(kind){if(kind==='crypto'||kind==='home')await crypto();if(kind==='trade')trade();if(kind==='edge')edge();if(kind==='home')await fx();const s=$('#lastUpdated');if(s)s.textContent='更新 '+new Date().toLocaleString('ja-JP')}
- document.querySelectorAll('.page-reload').forEach(b=>b.onclick=()=>refresh(b.dataset.kind));
- $('#scanCrypto')?.addEventListener('click',()=>crypto());
- $('#scanTrade')?.addEventListener('click',()=>trade());
- $('#scanEdge')?.addEventListener('click',()=>edge());
- setTimeout(()=>{crypto();fx();trade();edge()},400);
+ function walletEngine(){const el=$('#walletEngine');if(!el)return;let cash=0,debt=0,old=0;const now=Date.now();S.wallets.forEach(w=>{if(w.category==='cash')cash+=+w.balance;if(w.category==='debt')debt+=+w.balance;if(!w.as_of_date||(now-new Date(w.as_of_date).getTime())>31*864e5)old++});el.innerHTML=`<div class="position-row"><div><strong>流動性現金</strong></div><div class="right"><strong>${yen(cash)}</strong></div></div><div class="position-row"><div><strong>負債</strong></div><div class="right"><strong>${yen(debt)}</strong></div></div><p class="muted">${old?old+'件の残高が31日以上未更新です。更新すると他ページの指南精度が上がります。':'基礎データは新しい状態です。'}</p>`}
+ function investAdvice(){const el=$('#investEngine');if(!el)return;const budget=Number($('#investBudget')?.value||0),rows=S.invest||[];if(!rows.length){el.innerHTML='<b>LONG INVEST ENGINE</b><p class="muted">保有商品を登録すると今月の買付配分を計算します。</p>';return}const vals=rows.map(x=>+x.current_value||+x.invested_amount||0);let targets=rows.map(x=>+x.target_ratio||0),sumT=targets.reduce((a,b)=>a+b,0);if(!sumT){targets=rows.map(()=>100/rows.length);sumT=100}const future=vals.reduce((a,b)=>a+b,0)+budget;const gaps=rows.map((x,i)=>Math.max(0,future*targets[i]/sumT-vals[i])),gs=gaps.reduce((a,b)=>a+b,0);let used=0;const parts=rows.map((x,i)=>{const a=Math.round((gs?budget*gaps[i]/gs:budget/rows.length)/100)*100;used+=a;return `<div class="position-row"><div><strong>${esc(x.name)}</strong><div class="muted">目標 ${targets[i].toFixed(0)}%</div></div><div class="right"><strong>${yen(a)}</strong></div></div>`}).join('');el.innerHTML='<b>LONG INVEST ENGINE｜今月の買付案</b>'+parts+`<p class="muted">現在配分と目標比率の不足分を優先。端数差 ${yen(budget-used)}。</p>`;if($('#investAdvice'))$('#investAdvice').innerHTML=el.innerHTML}
+ async function refresh(kind){if(kind==='home'){await Promise.allSettled([crypto(),fx()]);walletEngine();investAdvice()}if(kind==='wallet')walletEngine();if(kind==='invest')investAdvice();if(kind==='trade')await trade();if(kind==='crypto')await crypto();if(kind==='edge')await edge();const s=$('#lastUpdated');if(s)s.textContent='更新 '+new Date().toLocaleString('ja-JP')}
+ document.querySelectorAll('.page-reload').forEach(b=>b.onclick=()=>refresh(b.dataset.kind));$('#scanCrypto')?.addEventListener('click',crypto);$('#scanTrade')?.addEventListener('click',trade);$('#scanEdge')?.addEventListener('click',edge);$('#calcInvestAdvice')?.addEventListener('click',investAdvice);
+ setTimeout(()=>{crypto();fx();walletEngine();investAdvice();trade();edge()},500);
 })();
