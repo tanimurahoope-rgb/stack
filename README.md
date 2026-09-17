@@ -84,3 +84,11 @@ Environment Variables:
 - マクロニュース文脈があり反応が極端に小さい場合 UNDERREACTION候補
 - 検出＝即売買にはしない。WATCH→再解析の二段階
 - NORMALも含め全観測を保存し、将来1h/3h/6h/24hの結果検証へ拡張可能
+
+## Ver.3.8.1 FX FREE DATA FIX
+- Premium FX_INTRADAY を廃止
+- 無料 FX_DAILY(full) + CURRENCY_EXCHANGE_RATE を使用
+- 過去日次リターン分布から現在日のZ-scoreを算出
+- USD/JPY・EUR/USD・GBP/USDを監視
+- 画面に FREE DAILY と表示
+- Alpha Vantage無料APIのレート制限時は部分エラーを保持し、取得できた通貨ペアだけで判定
