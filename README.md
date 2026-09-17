@@ -92,3 +92,10 @@ Environment Variables:
 - USD/JPY・EUR/USD・GBP/USDを監視
 - 画面に FREE DAILY と表示
 - Alpha Vantage無料APIのレート制限時は部分エラーを保持し、取得できた通貨ペアだけで判定
+
+## Ver.3.8.2 DATA SOURCE STABILITY
+- FX distortion: Alpha Vantage依存を廃止し Frankfurter v2 に切替（API key不要・quotaなし）
+- FXは20年の日次公的/中央銀行系レートを使用。ライブFX用途ではなく日次歪み検出用
+- CRYPTO: CoinGecko Publicを主系、Alpha Vantage spotをフォールバック
+- CoinGecko 429/障害時にBitcoin/ETH/SOLが画面全体で死なないようHTTP status検証を追加
+- MARKET WALLETのUSDJPY換算もFrankfurter v2へ統一

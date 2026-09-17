@@ -9,13 +9,13 @@ function renderHistory(){
 async function run(){
  let state=$("#fxDistState");if(state)state.textContent="SCANNING";
  try{
-  let r=await fetch("/api/fx-distortion?t="+Date.now(),{cache:"no-store"}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.message||"取得失敗");
+  let r=await fetch("/api/fx-distortion?t="+Date.now(),{cache:"no-store"}),j=await r.json();if(!r.ok||!j.ok)throw Error(j.message||((j.errors||[]).map(x=>x.pair+":"+x.message).join(" / "))||"取得失敗");
   let x=j.top;if(!x)throw Error("為替データなし");
   let hasEvent=(j.news||[]).length>0,abs=Math.abs(x.z),type=x.type;
   if(hasEvent&&abs<0.5)type="UNDERREACTION";else if(abs<1.5)type="NORMAL";
   let action=abs>=2.5?"RE-ANALYZE":abs>=1.5?"WATCH":"NORMAL";
   $("#fxDistState").textContent=action;$("#fxDistScore").textContent=x.score;$("#fxZ").textContent=x.z.toFixed(2)+"σ";$("#fxDistType").textContent=type;$("#fxSamples").textContent=x.samples;
-  $("#fxDistSub").textContent=`${x.pair}｜${x.asOf||""}｜FREE DAILY`;
+  $("#fxDistSub").textContent=`${x.pair}｜${x.asOf||""}｜FREE DAILY / NO KEY`;
   if(j.errors?.length) console.warn("FX partial errors",j.errors);
   $("#fxDistAdvice").innerHTML=`<b>${x.pair}｜${action}</b><br>現在 ${x.currentPrice}<br>本日 ${pct(x.returnToday)} / 日次平均 ${pct(x.meanDaily)}<br><b>歪み ${x.z.toFixed(2)}σ</b><br><span class="muted">${action==="NORMAL"?"重大な歪みなし。何もしない。":action==="WATCH"?"異常値を検知。まだ売買せず監視。":"強い異常値。イベント・金利・ニュースを再確認してから判断。"}</span>`;
   $("#fxDistEvents").innerHTML=(j.news||[]).slice(0,5).map(n=>`<p><b>${n.title}</b><br><span class="muted">${n.time||""}</span></p>`).join("")||"重要ニュース取得なし";
