@@ -75,3 +75,12 @@ Environment Variables:
 - BUY条件: 推定確率から1.28標準誤差を差し引いた保守期待回収率 >= 103%
 - 条件未達は理由付き NO BET
 - 推定確率、損益分岐、EDGE、期待回収、保守期待回収、n を同時表示
+
+## Ver.3.8 FX DISTORTION SENSOR
+- FXを「毎日売買するページ」から「異常検知センサー」へ変更
+- USD/JPY・EUR/USD・GBP/USDの60分足を監視
+- 過去最大約500本の1時間リターンから平均・標準偏差・Z-scoreを算出
+- 1.5σ未満 NORMAL / 1.5σ以上 WATCH / 2.5σ以上 RE-ANALYZE
+- マクロニュース文脈があり反応が極端に小さい場合 UNDERREACTION候補
+- 検出＝即売買にはしない。WATCH→再解析の二段階
+- NORMALも含め全観測を保存し、将来1h/3h/6h/24hの結果検証へ拡張可能

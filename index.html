@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>STACK.</title><link rel="stylesheet" href="./css/style.css"></head><body>
 <div id="toast" class="toast" aria-live="polite"></div>
 <main class="app" id="mainApp">
-<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.7</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
+<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.8</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
 <nav id="nav"><button class="active" data-page="home">ホーム</button><button data-page="wallet">財布</button><button data-page="invest">長期投資</button><button data-page="trade">TRADE</button><button data-page="fx">FX</button><button data-page="crypto">CRYPTO</button><button data-page="edge">EDGE</button><button data-page="learn">成長</button></nav>
 
 <section id="home" class="page active"><div class="page-refresh"><button class="btn page-reload" data-kind="home">↻ 今日の情報に更新</button><span id="lastUpdated" class="muted"></span></div>
@@ -19,31 +19,22 @@
 <section id="crypto" class="page"><div class="section"><div class="page-refresh"><h2>CRYPTO｜自動市場分析</h2><button class="btn page-reload" data-kind="crypto">↻ CoinGeckoを更新</button></div><p class="muted">BTC・ETH・SOLの価格・24時間変動・出来高を自動取得。自分は運用予算だけ決めます。</p><div class="card"><div class="form"><label>今月のCRYPTO上限<input id="cryptoBudget" type="number" value="0" step="1000"></label><button class="btn" id="scanCrypto" type="button">CRYPTOを分析</button></div><div id="cryptoEngine" class="watch">CoinGeckoから取得中…</div></div></div></section>
 
 <section id="fx" class="page">
-  <div class="section">
-    <div class="section-title-row">
-      <div><h2>FX｜EVENT ENGINE</h2><p>相場を眺めて勘で入るのではなく、経済イベント・市場予想との差・初動・価格トレンドをまとめて判定します。</p></div>
-      <button class="btn page-reload" data-kind="fx">↻ 今日のFXを更新</button>
-    </div>
-    <div class="grid two">
-      <div class="card">
-        <div class="label">今日使っていいFX資金</div>
-        <div class="money-input"><span>¥</span><input id="fxBudget" type="number" min="0" step="1000" value="20000"></div>
-        <div class="label" style="margin-top:12px">1回の最大許容損失</div>
-        <div class="money-input"><span>¥</span><input id="fxRisk" type="number" min="0" step="100" value="200"></div>
-        <button class="btn primary" id="scanFx">イベント＋相場を解析</button>
-        <p class="muted">入力は資金上限と許容損失だけ。方向・ENTRY・利確・損切・時間EXITはSTACK.が計算します。</p>
-      </div>
-      <div class="card engine-box">
-        <div class="engine-kicker">FX ENGINE</div>
-        <h3>今日の指南</h3>
-        <div id="fxEngine"><b>データ取得待ち</b><p class="muted">更新するとUSD/JPYを中心にイベントと相場を再判定します。</p></div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="label">EVENT WATCH</div>
-      <div id="fxEvents" class="watch">本日の重要イベントを取得します。</div>
-    </div>
-  </div>
+<div class="section">
+ <div class="section-title-row"><div><h2>FX｜DISTORTION SENSOR</h2><p>普段は何もしない。為替が過去の通常反応から大きく外れた時だけ、異常を検知して再解析します。</p></div><button id="fxDistRefresh" class="btn">↻ 歪みを再解析</button></div>
+ <div class="hero distortion-hero"><div class="hero-kicker">FX DISTORTION</div><div id="fxDistState" class="hero-value">SCANNING</div><div id="fxDistSub" class="hero-sub">USD/JPY・EUR/USD・GBP/USDを解析中…</div></div>
+ <div class="metric-grid">
+   <article class="metric"><span>DISTORTION</span><strong id="fxDistScore">—</strong><small>0–100</small></article>
+   <article class="metric"><span>Z-SCORE</span><strong id="fxZ">—</strong><small>通常反応からの乖離</small></article>
+   <article class="metric"><span>TYPE</span><strong id="fxDistType">NORMAL</strong><small>UNDER / OVER</small></article>
+   <article class="metric"><span>SAMPLES</span><strong id="fxSamples">—</strong><small>過去類似観測</small></article>
+ </div>
+ <div class="grid two">
+   <div class="card"><div class="label">現在の判定</div><div id="fxDistAdvice" class="watch">解析中…</div></div>
+   <div class="card"><div class="label">EVENT CONTEXT</div><div id="fxDistEvents" class="watch">マクロニュースを取得中…</div></div>
+ </div>
+ <div class="card"><div class="label">DISTORTION HISTORY</div><div id="fxDistHistory" class="watch">検出履歴を蓄積します。</div></div>
+ <div class="card"><div class="label">FX LEARNING</div><p class="muted">歪みを検出した時だけでなくNORMALも保存し、後から「2σ以上に本当に意味があったか」を答え合わせします。</p><div id="fxDistLearning" class="watch">履歴を集計中…</div></div>
+</div>
 </section>
 
 <section id="edge" class="page">
@@ -63,7 +54,7 @@
  </div>
 </div>
 </section>
-<footer>STACK. Ver.3.7 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
+<footer>STACK. Ver.3.8 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
 <section id="learn" class="page">
 <div class="section">
  <div class="section-title-row"><div><h2>成長｜STACK BRAIN</h2><p>過去を大量に疑似経験し、未来は毎日答え合わせする。各ENGINEの「どれだけ学んだか」と「本当に当たっているか」をここで確認します。</p></div><button id="brainRefresh" class="btn">↻ BRAINを再計算</button></div>
@@ -91,5 +82,5 @@
 <script src="./js/wallet-market-v30.js?v=310"></script>
 <script src="./js/learning-v32.js?v=320"></script><script src="./js/edge-brain-v36.js?v=361"></script><script src="./js/edge-journal-v36.js?v=361"></script>
 <script src="./js/wallet-ui-v31.js?v=310"></script>
-<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/brain-v34.js?v=340"></script><script src="./js/edge-validation-v37.js?v=370"></script><script src="./js/app-v32.js?v=320"></script>
+<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/brain-v34.js?v=340"></script><script src="./js/edge-validation-v37.js?v=370"></script><script src="./js/fx-distortion-v38.js?v=380"></script><script src="./js/app-v32.js?v=320"></script>
 </body></html>
