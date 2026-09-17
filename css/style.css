@@ -25,3 +25,5 @@ label{font-size:11px;font-weight:800;color:var(--muted);display:flex;flex-direct
 @media(max-width:760px){.edge-stats{grid-template-columns:repeat(2,1fr)}.journal-head,.bet-row{align-items:flex-start;flex-direction:column}.bet-outcome{width:100%}.bet-outcome .btn{flex:1}}
 
 .brain-summary{display:grid;grid-template-columns:repeat(6,auto);gap:8px;align-items:end}.brain-summary strong{font-size:22px}.brain-summary span{font-size:10px;color:#7c8799}.stat-columns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.stat-columns>div{border-top:1px solid #dce4ee;padding-top:10px}.stat-columns p{font-size:12px;line-height:1.45}@media(max-width:700px){.stat-columns{grid-template-columns:1fr 1fr}.brain-summary{grid-template-columns:repeat(2,1fr)}}
+
+.edge-gate-card{border-left:4px solid #111827}.gate-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.gate-grid div{background:#f5f7fa;border-radius:12px;padding:12px}.gate-grid strong,.gate-grid span{display:block}.gate-grid span{font-size:10px;color:#7c8799;margin-top:4px}@media(max-width:700px){.gate-grid{grid-template-columns:1fr 1fr}}
