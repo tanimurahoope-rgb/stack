@@ -31,3 +31,5 @@ label{font-size:11px;font-weight:800;color:var(--muted);display:flex;flex-direct
 .decision-table{margin-top:12px}.decision-table>div{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #e5eaf0}.decision-head{font-size:10px;color:#7c8799;font-weight:900}.decision-table span{text-align:right}
 
 .distortion-hero{margin-bottom:14px}.distortion-hero .hero-value{letter-spacing:.04em}
+
+.sync-actions{display:flex;gap:8px;margin:12px 0}#deviceSyncUrl{width:100%;min-height:82px;resize:vertical;font-size:11px;word-break:break-all}@media(max-width:600px){.sync-actions{flex-direction:column}}

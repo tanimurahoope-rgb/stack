@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>STACK.</title><link rel="stylesheet" href="./css/style.css"></head><body>
 <div id="toast" class="toast" aria-live="polite"></div>
 <main class="app" id="mainApp">
-<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.8.2</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
+<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.8.3</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
 <nav id="nav"><button class="active" data-page="home">ホーム</button><button data-page="wallet">財布</button><button data-page="invest">長期投資</button><button data-page="trade">TRADE</button><button data-page="fx">FX</button><button data-page="crypto">CRYPTO</button><button data-page="edge">EDGE</button><button data-page="learn">成長</button></nav>
 
 <section id="home" class="page active"><div class="page-refresh"><button class="btn page-reload" data-kind="home">↻ 今日の情報に更新</button><span id="lastUpdated" class="muted"></span></div>
@@ -9,7 +9,7 @@
 <div class="grid"><div class="card"><div class="label">現金・預金</div><div class="value" id="cashTotal">¥0</div></div><div class="card"><div class="label">投資資産</div><div class="value" id="investTotal">¥0</div></div><div class="card"><div class="label">不動産</div><div class="value" id="propertyTotal">¥0</div></div><div class="card"><div class="label">負債</div><div class="value" id="debtTotal">−¥0</div></div></div>
 <div class="section"><h2>STACK ADVICE｜いま何をするか</h2><div class="card" id="masterAdvice">財布と今月の資金を入力すると、返済・現金・長期投資の次の一手を計算します。</div></div><div class="section"><h2>資金配分エンジン</h2><div class="card"><div class="form allocation-form"><label>基準日<input id="allocationDate" type="date"></label><label>今月回せる金額<input id="available" type="number" step="1000" value="90000"></label><label>返済目標<input id="debtTarget" type="number" step="1000" value="30000"></label><label>現金貯蓄<input id="cashTarget" type="number" step="1000" value="40000"></label><label>長期投資最低額<input id="investFloor" type="number" step="1000" value="20000"></label><label>防衛資金目標<input id="emergencyTarget" type="number" step="10000" value="1000000"></label><button class="btn" id="calcAllocation">計算</button><button class="btn secondary" id="saveAllocation">ルール保存</button></div><div id="allocation"></div></div></div>
 <div class="section"><h2>MY DATA × MARKET</h2><div class="market"><div class="market-card">USD / JPY<br><strong id="marketFx">取得中…</strong></div><div class="market-card">BTC / JPY<br><strong id="marketBtc">取得中…</strong></div><div class="market-card">ETH / JPY<br><strong id="marketEth">取得中…</strong></div></div></div>
-</section>
+<div class="card"><div class="label">DEVICE SYNC｜PC → スマホ</div><h3>スマホへデータをコピー</h3><p class="muted">PCで「同期リンクを作る」→ 表示されたリンクをスマホで開くだけ。URLの # 以降はサーバーへ送信されません。</p><div class="sync-actions"><button id="makeDeviceSync" class="btn primary">同期リンクを作る</button><button id="copyDeviceSync" class="btn secondary" disabled>リンクをコピー</button></div><textarea id="deviceSyncUrl" readonly placeholder="ここに同期リンクが表示されます"></textarea><div id="deviceSyncStatus" class="muted"></div></div></section>
 
 
 <section id="wallet" class="page"><div class="section"><div class="page-refresh"><h2>ウォレット</h2><button class="btn page-reload" data-kind="wallet">↻ このページを更新</button></div><p class="muted">数字と基準日を自分で更新。ここがSTACK.の基礎台帳です。</p><div class="card"><form id="walletForm" class="form wallet-form"><input class="wide" id="wname" placeholder="例：PayPay銀行 / 自宅 / Hustle借入" required><select id="wtype"><option value="cash">現金・預金</option><option value="fund">投資信託</option><option value="stock">株式</option><option value="etf">ETF</option><option value="crypto">暗号資産</option><option value="property">不動産</option><option value="debt">負債</option><option value="other">その他</option></select><input id="wamount" type="number" min="0" placeholder="金額" required><input id="wdate" type="date" required><button class="btn">追加</button></form><div id="walletRows"></div><div class="card engine-box"><div class="engine-kicker">MARKET WALLET</div><h3>時価連動資産を計算</h3><div class="wallet-form"><select id="mwKind"><option value="stock">米国株</option><option value="etf">米国ETF</option><option value="crypto">暗号資産</option></select><input id="mwSymbol" placeholder="AAPL / bitcoin"><input id="mwQty" type="number" step="0.00000001" placeholder="保有数量"><input id="mwCost" type="number" placeholder="取得総額 円"><button id="mwCalc" class="btn primary">現在価値を取得</button></div><div id="mwResult" class="watch">株・ETF・暗号資産は数量を登録すれば現在価値を自動計算できます。</div></div></div><div class="card engine-local"><b>WALLET ENGINE</b><div id="walletEngine"></div></div></div></section>
@@ -54,7 +54,7 @@
  </div>
 </div>
 </section>
-<footer>STACK. Ver.3.8.2 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
+<footer>STACK. Ver.3.8.3 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
 <section id="learn" class="page">
 <div class="section">
  <div class="section-title-row"><div><h2>成長｜STACK BRAIN</h2><p>過去を大量に疑似経験し、未来は毎日答え合わせする。各ENGINEの「どれだけ学んだか」と「本当に当たっているか」をここで確認します。</p></div><button id="brainRefresh" class="btn">↻ BRAINを再計算</button></div>
@@ -82,5 +82,5 @@
 <script src="./js/wallet-market-v30.js?v=310"></script>
 <script src="./js/learning-v32.js?v=320"></script><script src="./js/edge-brain-v36.js?v=361"></script><script src="./js/edge-journal-v36.js?v=361"></script>
 <script src="./js/wallet-ui-v31.js?v=310"></script>
-<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/brain-v34.js?v=340"></script><script src="./js/edge-validation-v37.js?v=370"></script><script src="./js/fx-distortion-v381.js?v=382"></script><script src="./js/app-v32.js?v=320"></script>
+<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/brain-v34.js?v=340"></script><script src="./js/edge-validation-v37.js?v=370"></script><script src="./js/fx-distortion-v381.js?v=382"></script><script src="./js/device-sync-v383.js?v=383"></script><script src="./js/app-v32.js?v=320"></script>
 </body></html>

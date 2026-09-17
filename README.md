@@ -99,3 +99,10 @@ Environment Variables:
 - CRYPTO: CoinGecko Publicを主系、Alpha Vantage spotをフォールバック
 - CoinGecko 429/障害時にBitcoin/ETH/SOLが画面全体で死なないようHTTP status検証を追加
 - MARKET WALLETのUSDJPY換算もFrankfurter v2へ統一
+
+## Ver.3.8.3 DEVICE SYNC
+- PCのLocalStorageデータをスマホへ一括コピーする同期リンクを生成
+- WALLET / EDGE BET / NO BET判定 / 学習 / 20Y BRAIN / FX履歴を対象
+- URL fragment (#stack-sync=...) を利用するため同期payloadはWebサーバーへ送信されない
+- スマホでリンクを開くと端末LocalStorageへ取り込み後、自動再読込
+- これは手動端末コピー。リアルタイム双方向クラウド同期ではない
