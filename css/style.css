@@ -18,3 +18,5 @@ label{font-size:11px;font-weight:800;color:var(--muted);display:flex;flex-direct
 @media(max-width:800px){.wallet-form{grid-template-columns:1fr 1fr}}@media(max-width:520px){.wallet-form{grid-template-columns:1fr}}
 
 #mwSave{margin-top:14px;width:100%}
+
+.brain-hero{margin-bottom:14px}.metric small{display:block;color:#8a94a5;font-size:11px;margin-top:4px}

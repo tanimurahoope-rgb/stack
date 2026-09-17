@@ -48,3 +48,13 @@ Environment Variables:
 - EDGEは購入LOCK時に予測を保存、結果保存時に学習データへ自動反映
 - モデル成績はサンプル数・勝率・平均リターンを自動集計
 - 短期サンプルでルール自動変更はしない。モデル昇格は将来の検証レイヤーで行う
+
+## Ver.3.4 HISTORICAL BRAIN + GROWTH DASHBOARD
+- 過去日足を各日時点までの情報だけで再計算するバックテストAPI
+- 1/3/5/10/20営業日後を答え合わせ
+- 成長ページをSTACK BRAINへ刷新
+- Historical / Live / Model / Validation を分離表示
+- TRADEの過去観測数、BUY数、5日後プラス率、平均5日リターン
+- EDGEのLIVE BET数、的中率、回収率
+- CRYPTO日次観測数
+- モデル品質と未使用期間検証を表示

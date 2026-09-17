@@ -1,7 +1,7 @@
 <!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1220"><title>STACK.</title><link rel="stylesheet" href="./css/style.css"></head><body>
 <div id="toast" class="toast" aria-live="polite"></div>
 <main class="app" id="mainApp">
-<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.3</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
+<header class="top"><div><div class="brand">STACK.</div><div class="sub">資産形成参謀 — Ver.3.4</div></div><div class="account"><span class="pill">PERSONAL</span></div></header>
 <nav id="nav"><button class="active" data-page="home">ホーム</button><button data-page="wallet">財布</button><button data-page="invest">長期投資</button><button data-page="trade">TRADE</button><button data-page="fx">FX</button><button data-page="crypto">CRYPTO</button><button data-page="edge">EDGE</button><button data-page="learn">成長</button></nav>
 
 <section id="home" class="page active"><div class="page-refresh"><button class="btn page-reload" data-kind="home">↻ 今日の情報に更新</button><span id="lastUpdated" class="muted"></span></div>
@@ -74,22 +74,26 @@
     </div>
   </div>
 </section>
-<footer>STACK. Ver.3.3 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
+<footer>STACK. Ver.3.4 — INPUT → ANALYZE → ADVICE → ACTION → RESULT → LEARN</footer>
 <section id="learn" class="page">
-  <div class="section">
-    <div class="section-title-row"><div><h2>成長｜PERFORMANCE & LEARNING</h2><p>提案時点の予測と、その後の実結果をセットで保存し、各ENGINEの精度を育てます。</p></div><button class="btn page-reload" data-kind="learn">↻ 成績を再計算</button></div>
-    <div class="grid two">
-      <div class="card"><div class="label">EDGE PERFORMANCE</div><div id="learnEdge" class="watch">記録を集計中…</div></div>
-      <div class="card"><div class="label">TRADE PERFORMANCE</div><div id="learnTrade" class="watch">記録を集計中…</div></div>
-      <div class="card"><div class="label">INVEST PERFORMANCE</div><div id="learnInvest" class="watch">月次スナップショットから比較します。</div></div>
-      <div class="card"><div class="label">ALLOCATION PERFORMANCE</div><div id="learnAllocation" class="watch">計画と実績の差を学習します。</div></div>
-    </div>
-    <div class="card engine-box">
-      <div class="engine-kicker">LEARNING LOOP</div>
-      <h3>DATA → PREDICT → ADVISE → EXECUTE → OBSERVE → SCORE → LEARN</h3>
-      <div class="position-row"><span>自動経験蓄積</span><strong id="autoLearnStatus">ON</strong></div><div id="learningSummary" class="muted">結果が増えるほど、得意条件・弱い条件・モデルのズレを可視化します。短期の成績だけでルールを自動変更せず、検証用データを分離する前提です。</div>
-    </div>
-  </div>
+<div class="section">
+ <div class="section-title-row"><div><h2>成長｜STACK BRAIN</h2><p>過去を大量に疑似経験し、未来は毎日答え合わせする。各ENGINEの「どれだけ学んだか」と「本当に当たっているか」をここで確認します。</p></div><button id="brainRefresh" class="btn">↻ BRAINを再計算</button></div>
+ <div class="hero brain-hero"><div class="hero-kicker">TOTAL EXPERIENCE</div><div id="brainObs" class="hero-value">0</div><div id="brainStatus" class="hero-sub">履歴を集計中…</div></div>
+ <div class="metric-grid">
+  <article class="metric"><span>HISTORICAL</span><strong id="histObs">0</strong><small>過去の疑似経験</small></article>
+  <article class="metric"><span>LIVE</span><strong id="liveObs">0</strong><small>今日以降の観測</small></article>
+  <article class="metric"><span>MODEL</span><strong id="modelVer">v1.0</strong><small>現在使用中</small></article>
+  <article class="metric"><span>VALIDATION</span><strong id="validationStatus">準備中</strong><small>未使用データ検証</small></article>
+ </div>
+ <div class="grid two">
+  <div class="card"><div class="label">TRADE BRAIN</div><div id="brainTrade" class="watch">集計中…</div></div>
+  <div class="card"><div class="label">EDGE BRAIN</div><div id="brainEdge" class="watch">集計中…</div></div>
+  <div class="card"><div class="label">CRYPTO BRAIN</div><div id="brainCrypto" class="watch">集計中…</div></div>
+  <div class="card"><div class="label">FX BRAIN</div><div id="brainFx" class="watch">集計中…</div></div>
+ </div>
+ <div class="card"><div class="label">MODEL QUALITY</div><div id="brainQuality" class="watch">学習期間と検証期間を分離して評価します。</div></div>
+ <div class="card"><div class="label">LEARNING LOG</div><div id="learningSummary" class="watch">市場履歴を集計中…</div></div>
+</div>
 </section>
 
 </main>
@@ -98,5 +102,5 @@
 <script src="./js/wallet-market-v30.js?v=310"></script>
 <script src="./js/learning-v32.js?v=320"></script><script src="./js/edge-v305.js?v=306"></script>
 <script src="./js/wallet-ui-v31.js?v=310"></script>
-<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/app-v32.js?v=320"></script>
+<script src="./js/daily-learning-v33.js?v=330"></script><script src="./js/brain-v34.js?v=340"></script><script src="./js/app-v32.js?v=320"></script>
 </body></html>
