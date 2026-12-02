@@ -1,0 +1,57 @@
+{
+  "train_start": "20061201",
+  "train_end": "20061231",
+  "train_n": 834,
+  "selection_start": "20070101",
+  "selection_end": "20070115",
+  "test_start": "20070116",
+  "test_end": "20070131",
+  "method": "jockey",
+  "prior": 50,
+  "candidates": [
+    {
+      "method": "jockey",
+      "prior": 10,
+      "selection_gain": 0.1509113550763829
+    },
+    {
+      "method": "jockey",
+      "prior": 50,
+      "selection_gain": 0.1866133401503033
+    },
+    {
+      "method": "jockey",
+      "prior": 200,
+      "selection_gain": 0.10729416141738436
+    },
+    {
+      "method": "venue_frame",
+      "prior": 10,
+      "selection_gain": -0.10191221034271652
+    },
+    {
+      "method": "venue_frame",
+      "prior": 50,
+      "selection_gain": -0.03600611755823621
+    },
+    {
+      "method": "venue_frame",
+      "prior": 200,
+      "selection_gain": -0.003405958125606618
+    }
+  ],
+  "holdout": {
+    "races": 361,
+    "days": 16,
+    "hits": 3,
+    "stake": 36100,
+    "payout": 16760,
+    "mean_day_gain": 0.15875781252714444,
+    "positive_days": 15
+  },
+  "inputs": [
+    "ecc3d77b07464ba13f7437d28a6f25d278e417a6d3ef897986e08da647c23081",
+    "692ae737d288ecd41f4da11435d7cb46a7a8b59e15fbd891ef89af4c99e29861"
+  ],
+  "version": "bayes-pl-v1"
+}
