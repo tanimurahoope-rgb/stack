@@ -28,13 +28,26 @@ async function draw(i){
   document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   content.textContent='読み込み中…';
   try{
-    if([0,4,5].includes(i)){
+    if(i===0){
+      const [card,ledger]=await Promise.allSettled([read('/api/edge-history-month?view=oracle-today'),read('/api/edge-history-month?view=oracle-ledger')]);
+      if(id!==serial)return;content.replaceChildren();
+      if(card.status!=='fulfilled'){line('当日番組の取得に失敗しました。');return;}
+      line(card.value.day+' ｜ '+card.value.races.length+'レース','value');
+      const picks=new Map((ledger.value?.tickets||[]).map(r=>[r.race_id,r]));
+      if(ledger.status==='rejected')line('予測台帳は接続待ちです。');
+      for(const race of card.value.races){
+        const pick=picks.get(race.id);
+        const label=pick?' ｜ 3連単 '+pick.pick.join(' → '):ledger.status==='fulfilled'?' ｜ 固定予測なし':'';
+        line(race.time+'　'+race.venue+' '+race.number+'R'+label);
+      }
+    }else if([4,5].includes(i)){
       const d=await read('/api/edge-history-month?view=oracle-ledger'); if(id!==serial)return;content.replaceChildren();
       if(i===5){
         const p=d.performance;
         line('固定 '+fmt(p.fixed)+'件 ／ 結果照合 '+fmt(p.settled)+'件');
         if(p.settled){line('的中 '+fmt(p.hits)+'件 ／ 的中率 '+(100*p.hits/p.settled).toFixed(1)+'%');line('仮想投票 '+money(p.stake)+' ／ 払戻 '+money(p.payout)+' ／ 回収率 '+(100*p.payout/p.stake).toFixed(1)+'%');}
         else line('精度・回収率は結果照合後に表示されます。');
+        line('取消・返還等で判定できないレースは照合待ちとして集計対象から除外します。');
       }else{
         const list=i===0?d.tickets:d.history;
         if(!list.length)line('発走前に固定した予測はまだありません。');
@@ -61,4 +74,4 @@ async function draw(i){
     }
   }catch{if(id===serial)content.textContent=[0,4,5].includes(i)?'予測台帳に接続できません。固定予測・成績は未確認です。':'研究データを取得できませんでした。';}
 }
-tabs.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>draw(i);document.querySelector('#tabs').append(b);});draw(1);
+tabs.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>draw(i);document.querySelector('#tabs').append(b);});draw(0);

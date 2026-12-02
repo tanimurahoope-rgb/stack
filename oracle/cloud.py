@@ -9,7 +9,7 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 
-from research import evaluate, feature, key, probability, races, research, rows, score
+from research import feature, key, probability, races, research, rows, score
 
 ROOT = Path(__file__).resolve().parent
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -37,26 +37,31 @@ def archive(month, folder):
     return path
 
 
-def db(table, payload=None, filters=''):
-    base = 'https://bzwnsldlyyirbietkhaz.supabase.co/rest/v1/'
-    secret = os.environ['ORACLE_DB_KEY']
-    if not secret:
-        raise RuntimeError('ORACLE_DB_KEY is missing')
-    headers = {'apikey': secret, 'Content-Type': 'application/json',
-               'Prefer': 'resolution=ignore-duplicates,return=minimal'}
-    if secret.startswith('eyJ'):
-        headers['Authorization'] = 'Bearer ' + secret
-    request = urllib.request.Request(base + table + '?' + filters, headers=headers,
-        data=None if payload is None else json.dumps(payload).encode())
-    with urllib.request.urlopen(request, timeout=30) as response:
-        body = response.read()
-    return json.loads(body) if body else None
+def db(table, payload=None):
+    audience = 'https://stack-steel-six.vercel.app/oracle-worker'
+    url = os.environ['ACTIONS_ID_TOKEN_REQUEST_URL'] + '&' + urllib.parse.urlencode({'audience': audience})
+    auth = {'Authorization':'Bearer ' + os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}
+    with urllib.request.urlopen(urllib.request.Request(url, headers=auth),timeout=15) as r:
+        token=json.load(r)['value']
+    endpoint='https://stack-steel-six.vercel.app/api/edge-history-month?view=oracle-worker'
+    request=urllib.request.Request(endpoint, data=json.dumps({'table':table,'rows':payload}).encode(),
+        headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
+    with urllib.request.urlopen(request,timeout=30) as r:
+        return json.load(r)
 
 
 def settlements(path, day):
     settled = []
     with zipfile.ZipFile(path) as z:
+        # Official refunds can apply to cancelled runners. Keep incomplete
+        # or exceptional fields pending instead of charging a virtual loss.
+        ranks = defaultdict(list)
+        for row in rows(z, 'horselist'):
+            ranks[key(row)].append(row['着順'].strip())
         for row in rows(z, 'payback'):
+            field = ranks[key(row)]
+            if not field or not all(rank.isdigit() and int(rank)>0 for rank in field):
+                continue
             when, venue, number = key(row)
             if when != day:
                 continue
@@ -103,9 +108,9 @@ def live(today, folder):
                 model=f"{model['version']}/{model['method']}/{model['prior']}/{recent}",
                 pick=order, probability=probability(scores,order)))
     if predictions:
-        db('oracle_picks', predictions, 'on_conflict=race_id')
+        db('oracle_picks', predictions)
     # Reconcile open picks across restarts, including cancellations and late publication.
-    pending = db('oracle_open_picks', filters='select=race_id&order=post_time.asc&limit=500')
+    pending = db('oracle_open_picks')
     by_day = defaultdict(set)
     for item in pending:
         day = item['race_id'].split('/')[0]
@@ -118,7 +123,7 @@ def live(today, folder):
             grouped[f'{day}/{venue}/{number}'].append(dict(order=order,payout=payout))
         results = [dict(race_id=i,outcomes=grouped[i]) for i in sorted(ids & grouped.keys())]
         if results:
-            db('oracle_results',results,'on_conflict=race_id')
+            db('oracle_results',results)
 
 
 def backfill(today, folder):
