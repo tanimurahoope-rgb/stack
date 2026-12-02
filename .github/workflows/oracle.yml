@@ -1,0 +1,38 @@
+name: ORACLE paper research
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: oracle-paper
+  cancel-in-progress: false
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 oracle/cloud.py backfill
+      - name: Save reproducible experiments
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add oracle/experiments oracle/months.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Record ORACLE walk-forward experiments'
+            git push origin HEAD:main
+          fi
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 oracle/cloud.py live
+        env:
+          ORACLE_DB_KEY: ${{ secrets.ORACLE_DB_KEY }}
