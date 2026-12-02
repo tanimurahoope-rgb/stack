@@ -93,7 +93,15 @@
   "version": "bayes-pl-v2",
   "reproduced": true,
   "laboratory": {
-    "version": "lab-1",
+    "version": "lab-2",
+    "causal": {
+      "adjusted_difference": 0.00787118875109203,
+      "days": 15,
+      "overlap": 2924
+    },
+    "expert_disagreements": 515,
+    "cross_reviews": 4626,
+    "committee_hits": 9,
     "seed": 501,
     "train": 1237,
     "selection": 614,

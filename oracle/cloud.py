@@ -90,8 +90,8 @@ def choose_champion(as_of):
     values=dict(evidence)
     while offset(start,3)<=as_of:
         window=[offset(start,j) for j in range(3)]
-        if all(values.get(d) for d in window):
-            passed=[d.isoformat() for d in window]
+        if all(d in values for d in window):
+            passed=[d.isoformat() for d in window] if all(values[d] for d in window) else []
         start=offset(start,3)
     return ('adaptive-pooling-v2' if passed else 'jockey/50'),passed
 

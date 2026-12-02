@@ -83,6 +83,31 @@ def logprob(s,order):
     return total
 
 
+def estimate_draw_effect(training, testing):
+    # Nuisance estimates use prior dates only. Shrink the risks within each
+    # stratum and require observed exposed and unexposed runners. Adjusted
+    # contrasts require exchangeability, consistency and no interference.
+    table=defaultdict(lambda:np.zeros((2,2)))
+    for _,_,_,order,entries in training:
+        for j,(stratum,inside) in enumerate(entries):
+            table[stratum][int(inside)]+=[1.,float(j==order[0])]
+    by_day=defaultdict(list)
+    for day,_,_,order,entries in testing:
+        for j,(stratum,inside) in enumerate(entries):
+            group=table.get(stratum)
+            if group is None or min(group[:,0])<10:
+                continue
+            prop=(group[1,0]+1)/(group[:,0].sum()+2)
+            if not .1<=prop<=.9:
+                continue
+            mu=(group[:,1]+1)/(group[:,0]+stratum[1])
+            y=float(j==order[0])
+            phi=mu[1]-mu[0]+(y-mu[1])/prop if inside else mu[1]-mu[0]-(y-mu[0])/(1-prop)
+            by_day[day].append(phi)
+    return dict(adjusted_difference=float(np.mean([np.mean(v) for v in by_day.values()])) if by_day else None,
+                days=len(by_day),overlap=sum(map(len,by_day.values())))
+
+
 def study(train_file, test_file):
     hist=defaultdict(lambda:deque(maxlen=4)); counts=defaultdict(lambda:[0,0])
     train=examples(races(train_file),hist,counts)
@@ -97,6 +122,10 @@ def study(train_file, test_file):
     weights=[np.array([i,j,4-i-j])/4 for i in range(5) for j in range(5-i)]
     selected=max(weights,key=lambda w:sum(logprob(s@w,o) for s,o in tune))
     best=max(range(3),key=lambda k:sum(logprob(s[:,k],o) for s,o in tune))
+    # Each specialist proposes its top ticket, then scores the other
+    # proposals. A separately tuned mixture arbitrates disagreements.
+    disagreements=0
+    cross_reviews=committee_hits=0
     gains=defaultdict(list); rng=np.random.default_rng(SEED+1)
     strata=defaultdict(lambda:np.zeros((2,2)))
     independent=[0.,0.,0.]
@@ -104,6 +133,15 @@ def study(train_file, test_file):
     for day,x,other,order,causal in data:
         if day<split:continue
         s=strengths(x,other,net); model=s@selected
+        proposals={tuple(np.argsort(-s[:,k],kind='stable')[:3]) for k in range(3)}
+        disagreements+=len(proposals)>1
+        reviews={}
+        for ticket in sorted(proposals):
+            reports=[logprob(s[:,k],ticket) for k in range(3)]
+            if not all(np.isfinite(reports)):raise ValueError('Invalid expert evaluation')
+            cross_reviews+=len(reports)
+            reviews[ticket]=float(np.exp(reports)@selected)
+        committee_hits+=max(reviews,key=reviews.get)==tuple(order)
         for k in range(3):independent[k]+=logprob(s[:,k],order)
         gains[day].append(logprob(model,order)-logprob(s[:,best],order))
         # Exponential race sampling exactly generates PL orders. Perturb
@@ -127,7 +165,8 @@ def study(train_file, test_file):
     # Contiguous three-day moving-block bootstrap, not independent race draws.
     starts=rng.integers(0,len(daily),(1999,(len(daily)+2)//3))
     replicas=daily[(starts[:,:,None]+np.arange(3))%len(daily)].reshape(1999,-1)[:,:len(daily)].mean(1)
-    return dict(version='lab-1',seed=SEED,train=len(train),selection=len(tune),test=races_n,
+    return dict(version='lab-2',causal=estimate_draw_effect(train,[r for r in data if r[0]>=split]),
+      expert_disagreements=disagreements,cross_reviews=cross_reviews,committee_hits=committee_hits,seed=SEED,train=len(train),selection=len(tune),test=races_n,
       weights=dict(zip(NAMES,selected.tolist())),comparator=NAMES[best],gain=float(daily.mean()),
       interval=np.quantile(replicas,[.025,.975]).tolist(),test_days=len(daily),
       log_loss={name:-v/races_n for name,v in zip(NAMES,independent)},

@@ -29,6 +29,8 @@ function renderReport(r){
     line('選定期間の最良単体モデル比：平均対数スコア差 '+l.gain.toFixed(3)+'、3日ブロック再標本化95%区間 '+l.interval.map(v=>v.toFixed(3)).join(' ～ '));
     line('確率シミュレーション '+fmt(l.simulations)+'回 ／ 実際の着順との一致 '+fmt(l.simulated_matches)+'回');
     line('強さに対数標準偏差0.05の変動を加えると、最有力3連単が変化する割合 '+(100*l.sensitivity_flip).toFixed(1)+'%');
+    if(l.expert_disagreements!=null)line('3モデルの第一候補が分かれたレース '+fmt(l.expert_disagreements)+'件。各候補を相互評価した回数 '+fmt(l.cross_reviews)+'回、合議の3連単的中 '+fmt(l.committee_hits)+'件。');
+    if(l.causal?.adjusted_difference!=null)line('内外馬番の二重ロバスト推定 '+(100*l.causal.adjusted_difference).toFixed(2)+'ポイント（共通条件内の延べ'+fmt(l.causal.overlap)+'頭・日平均）。未観測の交絡や馬同士の干渉があり得るため、因果関係は未確定。');
     if(l.draw_association!==null)line('競馬場・頭数・直近成績で層別した内外馬番の勝率差 '+(100*l.draw_association).toFixed(2)+'ポイント。観察上の関連で、因果効果は未確認。');
   }
   if(r.gate)line('挑戦モデルと固定基準（騎手・事前強度50）の独立検証差 '+r.gate.mean_gain.toFixed(3)+'。本採用の判定は2027年1月開始の連続3か月単位。');
@@ -49,7 +51,7 @@ async function draw(i){
       if(ledger.status==='rejected')line('予測台帳は接続待ちです。');
       for(const race of card.value.races){
         const pick=picks.get(race.id);
-        const label=pick?' ｜ 3連単 '+pick.pick.join(' → '):ledger.status==='fulfilled'?' ｜ 固定予測なし':'';
+        const label=pick?' ｜ 3連単 '+pick.pick.join(' → ')+' ｜ モデル確率 '+(100*pick.probability).toFixed(2)+'%':ledger.status==='fulfilled'?' ｜ 固定予測なし':'';
         line(race.time+'　'+race.venue+' '+race.number+'R'+label);
       }
     }else if([4,5].includes(i)){
