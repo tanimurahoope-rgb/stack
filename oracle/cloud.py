@@ -174,6 +174,14 @@ def backfill(today, folder):
         (directory/(m.isoformat()+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     index = [p.stem for p in sorted(directory.glob('*.json'))]
     (ROOT/'months.json').write_text(json.dumps(index)+'\n')
+    champion,evidence=choose_champion(today)
+    gate_history=[]
+    for month in index:
+        report=json.loads((directory/(month+'.json')).read_text())
+        if 'gate' in report:
+            gate_history.append(dict(month=month,lower=report['gate']['lower'],
+                reproduced=report.get('reproduced',False),eligible=month>='2027-01-01'))
+    (ROOT/'evolution.json').write_text(json.dumps(dict(champion=champion,evidence=evidence,history=gate_history),indent=2)+'\n')
 
 
 if __name__ == '__main__':

@@ -1,3 +1,4 @@
+import {archiveStatus} from '../lib/oracle-archive.js';
 import worker from '../lib/oracle-worker.js';
 import today from '../lib/oracle-today.js';
 import ledger from '../lib/oracle-ledger.js';
@@ -6,6 +7,7 @@ import AdmZip from"adm-zip";import iconv from"iconv-lite";import{parse}from"csv-
 const c=v=>String(v??"").trim(),n=v=>Number(String(v??"").replace(/[^\d.-]/g,""))||0,add=(m,k,t,w)=>{if(!k)return;let x=m[k]||(m[k]={n:0,top3:0,wins:0});x.n++;if(t)x.top3++;if(w)x.wins++};
 function csv(z,q){let e=z.getEntries().find(x=>x.entryName.toLowerCase().includes(q));if(!e)return[];let b=e.getData(),s=iconv.decode(b,"utf8");if(!s.includes("競馬場"))s=iconv.decode(b,"shift_jis");return parse(s,{columns:true,skip_empty_lines:true,relax_quotes:true,relax_column_count:true,bom:true})}
 export default async function handler(req,res){
+  if (req.query.view === 'oracle-archive') return archiveStatus(req,res);
   if (req.query.view === 'oracle-worker') return worker(req,res);
   if (req.query.view === 'oracle-today') return today(req,res);
   if (req.query.view === 'oracle-ledger') return ledger(req,res);

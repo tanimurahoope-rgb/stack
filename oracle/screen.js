@@ -68,12 +68,19 @@ async function draw(i){
     }else{
       const months=await read('./months.json');if(id!==serial)return;
       if(i===2){
-        const d=await read('/api/edge-data-bank');if(id!==serial)return;content.replaceChildren();
-        line('検証済み月 '+months.length+'か月','value');line('対象 '+months.map(m=>m.slice(0,7)).join('、'));
+        const [d,archive]=await Promise.all([read('/api/edge-data-bank'),read('/api/edge-history-month?view=oracle-archive').catch(()=>null)]);if(id!==serial)return;content.replaceChildren();
+        line('検証済み月 '+months.length+'か月','value');if(archive)line('保存済み公式ZIP '+archive.months.length+' / 240か月 ｜ '+(archive.bytes/1048576).toFixed(1)+' MiB');
+        line('対象 '+months.map(m=>m.slice(0,7)).join('、'));
         line('Supabase保存件数：レース '+fmt(d.counts.edge_races)+' ／ 出走馬記録 '+fmt(d.counts.edge_runners)+' ／ 払戻 '+fmt(d.counts.edge_payouts));return;
       }
       content.replaceChildren();
-      if(i===3){line('各月の実験記録。モデルの本採用は未判定です。');}
+      if(i===3){
+        const ev=await read('./evolution.json');if(id!==serial)return;
+        line('仮想運用モデル '+ev.champion,'value');
+        line('昇格条件：事前登録後の連続3か月で各300レース以上、日単位の3日ブロック検証で差の95%区間下限が正、かつ再計算一致。');
+        if(ev.evidence.length)line('昇格を支持した検証月 '+ev.evidence.join('、'));
+        for(const entry of ev.history.slice(-6))line(entry.month.slice(0,7)+' ｜ '+(entry.eligible?'採用判定対象':'登録前の参考実験')+' ｜ 区間下限 '+entry.lower.toFixed(3)+' ｜ '+(entry.reproduced?'再計算一致':'再現未確認'));
+      }
       const sel=document.createElement('select');sel.setAttribute('aria-label','検証月');
       months.slice().reverse().forEach(m=>sel.add(new Option(m.slice(0,7),m)));content.append(sel);
       async function show(){
