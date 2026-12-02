@@ -72,11 +72,38 @@ def settlements(path, day):
     return settled
 
 
+def choose_champion(as_of):
+    # Prospective, non-overlapping three-month gates. Never promote from
+    # pre-registration backfills or skip failed months in a validation block.
+    evidence = []
+    for path in sorted((ROOT/'experiments').glob('*.json')):
+        date = dt.date.fromisoformat(path.stem)
+        if date < dt.date(2027,1,1) or offset(date,1)>as_of:
+            continue
+        result=json.loads(path.read_text())
+        gate=result.get('gate') or {}
+        evidence.append((date,gate.get('recipe')=='adaptive-pooling-v2' and
+                         gate.get('lower',-1)>0 and result['holdout']['races']>=300 and
+                         result.get('reproduced') is True))
+    start=dt.date(2027,1,1)
+    passed=[]
+    values=dict(evidence)
+    while offset(start,3)<=as_of:
+        window=[offset(start,j) for j in range(3)]
+        if all(values.get(d) for d in window):
+            passed=[d.isoformat() for d in window]
+        start=offset(start,3)
+    return ('adaptive-pooling-v2' if passed else 'jockey/50'),passed
+
+
 def live(today, folder):
     recent = offset(today.replace(day=1), -1)
     training = archive(recent, folder)
     previous = archive(offset(recent, -1), folder)
     model = research(previous, training)
+    champion, evidence = choose_champion(today)
+    if champion == 'jockey/50':
+        model.update(method='jockey',prior=50)
     counts = defaultdict(lambda: [0, 0])
     for _, field, order, _ in races(training):
         for r in field:
@@ -105,7 +132,7 @@ def live(today, folder):
                 continue
             order = sorted(scores, key=lambda n: (-scores[n], int(n)))[:3]
             predictions.append(dict(race_id=f'{day}/{venue}/{number}',post_time=post.isoformat(),
-                model=f"{model['version']}/{model['method']}/{model['prior']}/{recent}",
+                model=f"{model['version']}/{model['method']}/{model['prior']}/{recent}/{champion}",
                 pick=order, probability=probability(scores,order)))
     if predictions:
         db('oracle_picks', predictions)
@@ -139,7 +166,11 @@ def backfill(today, folder):
             break
         cursor = offset(cursor,1)
     for m in months:
-        result = research(archive(offset(m,-1),folder),archive(m,folder))
+        from laboratory import study
+        inputs = archive(offset(m,-1),folder),archive(m,folder)
+        result = research(*inputs)
+        result['reproduced'] = result == research(*inputs)
+        result['laboratory'] = study(*inputs)
         (directory/(m.isoformat()+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     index = [p.stem for p in sorted(directory.glob('*.json'))]
     (ROOT/'months.json').write_text(json.dumps(index)+'\n')

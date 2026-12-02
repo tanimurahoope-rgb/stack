@@ -17,10 +17,22 @@ function renderReport(r){
   line('学習 '+r.train_start+' – '+r.train_end+' ｜ '+fmt(r.train_n)+'レース');
   line('候補選定 '+r.selection_start+' – '+r.selection_end+' ｜ '+r.candidates.length+'候補');
   line('独立検証 '+r.test_start+' – '+r.test_end+' ｜ '+fmt(h.races)+'レース');
-  line((r.method==='jockey'?'騎手別':'競馬場・枠別')+'勝率のベイズ推定 → 3頭の順序確率。事前分布の強さ '+r.prior);
+  line(({jockey:'騎手別',venue_frame:'競馬場・枠別',venue_jockey:'競馬場・騎手別'}[r.method])+'勝率のベイズ推定 → 3頭の順序確率。事前分布の強さ '+r.prior);
   line('全順序を等確率とした場合に対する平均対数スコア改善 '+h.mean_day_gain.toFixed(3)+'（日単位）。改善した日 '+h.positive_days+' / '+h.days);
   line('過去検証：的中 '+h.hits+'件 ／ 仮想投票 '+money(h.stake)+' ／ 払戻 '+money(h.payout)+' ／ 回収率 '+(100*h.payout/h.stake).toFixed(1)+'%');
   line('検証対象は着順と3連単払戻が一致したレース。取消・同着等を除外。各レース1点100円。');
+  if(r.laboratory){
+    const l=r.laboratory;
+    line('時系列モデルと統合モデル','value');
+    line('馬ごとの直近4走を2層ニューラルネットで学習。騎手・枠の推定と統合し、検証前に配分を固定。');
+    line('構成比（時系列／騎手／枠） '+Object.values(l.weights).map(w=>Math.round(100*w)+'%').join(' ／ '));
+    line('選定期間の最良単体モデル比：平均対数スコア差 '+l.gain.toFixed(3)+'、3日ブロック再標本化95%区間 '+l.interval.map(v=>v.toFixed(3)).join(' ～ '));
+    line('確率シミュレーション '+fmt(l.simulations)+'回 ／ 実際の着順との一致 '+fmt(l.simulated_matches)+'回');
+    line('強さに対数標準偏差0.05の変動を加えると、最有力3連単が変化する割合 '+(100*l.sensitivity_flip).toFixed(1)+'%');
+    if(l.draw_association!==null)line('競馬場・頭数・直近成績で層別した内外馬番の勝率差 '+(100*l.draw_association).toFixed(2)+'ポイント。観察上の関連で、因果効果は未確認。');
+  }
+  if(r.gate)line('挑戦モデルと固定基準（騎手・事前強度50）の独立検証差 '+r.gate.mean_gain.toFixed(3)+'。本採用の判定は2027年1月開始の連続3か月単位。');
+
 }
 async function draw(i){
   view=i; const id=++serial;

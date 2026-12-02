@@ -19,7 +19,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-      - run: python3 oracle/cloud.py backfill
+      - run: python3 -m venv "$RUNNER_TEMP/oracle-env" && "$RUNNER_TEMP/oracle-env/bin/pip" install numpy==2.3.5
+      - run: |
+          "$RUNNER_TEMP/oracle-env/bin/python" oracle/cloud.py backfill
       - name: Save reproducible experiments
         run: |
           git config user.name github-actions[bot]
@@ -38,3 +40,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 oracle/cloud.py live
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 oracle/warehouse.py

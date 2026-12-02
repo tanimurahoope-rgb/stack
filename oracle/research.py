@@ -52,6 +52,8 @@ def races(path):
 def feature(row, method):
     if method == 'jockey':
         return row['騎手名']
+    if method == 'venue_jockey':
+        return row['競馬場'] + '/' + row['騎手名']
     return row['競馬場'] + '/' + row['枠番']
 
 
@@ -101,24 +103,52 @@ def research(train, validation):
     tune = [r for r in testing if r[0][0] < cutoff]
     holdout = [r for r in testing if r[0][0] >= cutoff]
     candidates = []
-    for method in ('jockey','venue_frame'):
+    # Generate a narrower or broader pooling hypothesis from observed
+    # training density. No tune/test labels enter the proposed prior.
+    methods = ['jockey','venue_frame']
+    strata = {feature(row,'venue_jockey') for _,field,_,_ in training for row in field}
+    observations = sum(len(field) for _,field,_,_ in training)
+    if observations >= 10 * len(strata):
+        methods.append('venue_jockey')
+    baseline_counts = None
+    for method in methods:
         counts = defaultdict(lambda: [0, 0])
         for _, field, order, _ in training:
             for row in field:
                 stats = counts[feature(row, method)]
                 stats[0] += row['馬番'] == order[0]
                 stats[1] += 1
-        for prior in (10, 50, 200):
+        if method=='jockey':
+            baseline_counts=counts
+        typical=max(2,round(statistics.median(v[1] for v in counts.values())))
+        for prior in sorted({10,50,200,typical}):
             result = evaluate(tune, counts, method, prior)
             candidates.append((result['mean_day_gain'], method, prior, counts))
     _, method, prior, counts = max(candidates, key=lambda x: x[0])
     result = evaluate(holdout, counts, method, prior)
-    return dict(train_start=min(train_days), train_end=max(train_days), train_n=len(training),
+    daily=defaultdict(list)
+    for race,field,order,_ in holdout:
+        challenger=probability(score(field,counts,method,prior),order)
+        baseline=probability(score(field,baseline_counts,'jockey',50),order)
+        daily[race[0]].append(math.log(challenger/baseline))
+    gains=[statistics.mean(v) for v in daily.values()]
+    from random import Random
+    rng=Random(501)
+    replicas=[]
+    for _ in range(1999):
+        block=[]
+        while len(block)<len(gains):
+            start=rng.randrange(len(gains))
+            block.extend(gains[(start+i)%len(gains)] for i in range(3))
+        replicas.append(statistics.mean(block[:len(gains)]))
+    gate=dict(baseline='jockey/50',mean_gain=statistics.mean(gains),lower=sorted(replicas)[49],
+              upper=sorted(replicas)[1948],recipe='adaptive-pooling-v2')
+    return dict(gate=gate,train_start=min(train_days), train_end=max(train_days), train_n=len(training),
                 selection_start=days[0], selection_end=max(r[0][0] for r in tune),
                 test_start=cutoff, test_end=days[-1], method=method, prior=prior,
                 candidates=[dict(method=m,prior=p,selection_gain=g) for g,m,p,_ in candidates],
                 holdout=result, inputs=[hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in (train,validation)],
-                version='bayes-pl-v1')
+                version='bayes-pl-v2')
 
 
 if __name__ == '__main__':
