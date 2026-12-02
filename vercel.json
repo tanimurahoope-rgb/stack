@@ -1,1 +1,14 @@
-{"crons":[{"path":"/api/daily-snapshot","schedule":"15 22 * * 1-5"}]}
+{
+  "crons": [
+    {
+      "path": "/api/daily-snapshot",
+      "schedule": "15 22 * * 1-5"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/edge-data-bank",
+      "destination": "/api/edge-history-month?view=data-bank"
+    }
+  ]
+}
