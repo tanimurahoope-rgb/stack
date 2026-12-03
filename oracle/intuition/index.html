@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第六感ラボ | STACK. ORACLE</title>
+<style>body{background:#10141b;color:#eef2f5;font:16px/1.7 system-ui;margin:2rem auto;padding:0 1rem;max-width:48rem}a,strong{color:#87ecc4}article{border-top:1px solid #485360;padding:1rem 0}h1,h2,p{margin:.5rem 0}small{color:#bec9d5}</style>
+<a href="../">← ORACLE</a><h1>第六感ラボ</h1>
+<p>単勝オッズと前月のコーナー通過順から、通常・前残り・差し有利の3条件で着順を試算。どの条件でも試算確率と3連単オッズの積が1を超える、人気下位半分かつ100倍以上の組み合わせを各レース最大1点記録します。</p>
+<small>発走10〜90分前に観測。仮想100円。モデルの優位性は検証中です。</small>
+<p id="status" role="status">記録を確認中…</p><div id="records"></div>
+<script>
+const statusLine=document.querySelector('#status'), records=document.querySelector('#records');
+const format=t=>new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
+async function render(){
+ const url='https://raw.githubusercontent.com/tanimurahoope-rgb/stack/main/oracle/intuition/ledger.json';
+ let data;
+ for(const path of [url,'./ledger.json']){
+  try{const response=await fetch(path,{cache:'no-store'});if(response.ok){data=await response.json();break}}catch{}
+ }
+ if(!data){statusLine.textContent='記録を取得できませんでした。';return}
+ const settled=Object.values(data.results),entries=Object.entries(data.picks).sort((a,b)=>b[1].observed.localeCompare(a[1].observed));
+ const paid=settled.reduce((sum,r)=>sum+r.returned,0);
+ statusLine.textContent=(data.checked?'最終確認 '+format(data.checked)+' JST':'初回の観測待ち')+' ｜ 固定 '+entries.length+'件・照合 '+settled.length+'件'+(settled.length?'・的中 '+settled.filter(r=>r.returned>0).length+'件・仮想回収率 '+(paid/settled.length).toFixed(1)+'%':'');
+ if(!entries.length){records.textContent='発走前に固定された候補はまだありません。';return}
+ for(const [id,p] of entries){
+ const a=document.createElement('article'),[day,venue,n]=id.split('/'),result=data.results[id];
+ for(const [tag,value] of [['small',day+' '+venue+n+'R ｜ 固定 '+format(p.observed)+' JST'],['h2',p.order.join(' → ')],['strong',p.odds+'倍 · '+p.rank+'番人気'],['p','過去の通過順の観測数（着順候補順） '+p.corner_samples.join(' / ')+'走。確率×オッズは通常・前残り・差し有利の順に '+p.scenarios.join(' / ')+'。'],['small',result?'確定 '+result.outcomes.map(x=>x[0].join('→')).join('、')+' ｜ 仮想払戻 '+result.returned+'円':'結果照合待ち']]){
+ const el=document.createElement(tag);el.textContent=value;a.append(el)}records.append(a)}
+}render()
+</script></html>
