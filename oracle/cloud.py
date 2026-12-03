@@ -171,6 +171,8 @@ def backfill(today, folder):
         result = research(*inputs)
         result['reproduced'] = result == research(*inputs)
         result['laboratory'] = study(*inputs)
+        from calendar_study import study as calendar_study
+        result['calendar_cycle'] = calendar_study(*inputs)
         (directory/(m.isoformat()+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     index = [p.stem for p in sorted(directory.glob('*.json'))]
     (ROOT/'months.json').write_text(json.dumps(index)+'\n')

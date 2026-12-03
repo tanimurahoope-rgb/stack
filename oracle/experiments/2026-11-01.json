@@ -186,5 +186,10 @@
       "e1a849616891f11997079b8a3d7df43c976957676dbc26a3a7c75bd3eb3184ff"
     ],
     "version": "bayes-pl-v1"
+  },
+  "calendar_cycle": {
+    "races": 1129,
+    "longshots": 21,
+    "mean_log_gain": -0.0005406720485826006
   }
 }
