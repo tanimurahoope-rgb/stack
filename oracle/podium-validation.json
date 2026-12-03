@@ -1,0 +1,58 @@
+{
+  "8": {
+    "all": {
+      "races": 1113,
+      "log_gain_sum": -49.32326282112723,
+      "base_third_hits": 220,
+      "trial_third_hits": 173
+    },
+    "two_year_old_debut": {
+      "races": 25,
+      "log_gain_sum": -0.5632944840356436,
+      "base_third_hits": 6,
+      "trial_third_hits": 7
+    }
+  },
+  "9": {
+    "all": {
+      "races": 1168,
+      "log_gain_sum": -70.87200992680145,
+      "base_third_hits": 221,
+      "trial_third_hits": 187
+    },
+    "two_year_old_debut": {
+      "races": 12,
+      "log_gain_sum": -1.6673087275765515,
+      "base_third_hits": 4,
+      "trial_third_hits": 1
+    }
+  },
+  "10": {
+    "all": {
+      "races": 1237,
+      "log_gain_sum": -66.3452008105017,
+      "base_third_hits": 249,
+      "trial_third_hits": 208
+    },
+    "two_year_old_debut": {
+      "races": 17,
+      "log_gain_sum": 1.2201605885765134,
+      "base_third_hits": 6,
+      "trial_third_hits": 4
+    }
+  },
+  "11": {
+    "all": {
+      "races": 1129,
+      "log_gain_sum": -37.23132328380969,
+      "base_third_hits": 202,
+      "trial_third_hits": 182
+    },
+    "two_year_old_debut": {
+      "races": 9,
+      "log_gain_sum": -1.0536501923055739,
+      "base_third_hits": 4,
+      "trial_third_hits": 1
+    }
+  }
+}
