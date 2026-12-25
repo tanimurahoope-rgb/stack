@@ -411,6 +411,12 @@
       "eligible": false
     },
     {
+      "month": "2012-10-01",
+      "lower": -0.003506905256988666,
+      "reproduced": true,
+      "eligible": false
+    },
+    {
       "month": "2026-11-01",
       "lower": 0.0008018346377546911,
       "reproduced": true,
