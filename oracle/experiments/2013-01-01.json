@@ -1,0 +1,161 @@
+{
+  "gate": {
+    "baseline": "jockey/50",
+    "mean_gain": 0.012797946917743467,
+    "lower": 0.004659625757693081,
+    "upper": 0.01909157999481378,
+    "recipe": "adaptive-pooling-v2"
+  },
+  "train_start": "20121201",
+  "train_end": "20121231",
+  "train_n": 1131,
+  "selection_start": "20130101",
+  "selection_end": "20130115",
+  "test_start": "20130116",
+  "test_end": "20130131",
+  "method": "jockey",
+  "prior": 34,
+  "candidates": [
+    {
+      "method": "jockey",
+      "prior": 10,
+      "selection_gain": 0.3012241135784875
+    },
+    {
+      "method": "jockey",
+      "prior": 34,
+      "selection_gain": 0.3090958358051773
+    },
+    {
+      "method": "jockey",
+      "prior": 50,
+      "selection_gain": 0.28838788651731884
+    },
+    {
+      "method": "jockey",
+      "prior": 200,
+      "selection_gain": 0.16296696198544655
+    },
+    {
+      "method": "venue_frame",
+      "prior": 10,
+      "selection_gain": -0.08374028809219589
+    },
+    {
+      "method": "venue_frame",
+      "prior": 50,
+      "selection_gain": -0.02214077738782238
+    },
+    {
+      "method": "venue_frame",
+      "prior": 91,
+      "selection_gain": -0.0030359226336681157
+    },
+    {
+      "method": "venue_frame",
+      "prior": 200,
+      "selection_gain": 0.009029065644210419
+    },
+    {
+      "method": "venue_jockey",
+      "prior": 10,
+      "selection_gain": 0.2611532461893985
+    },
+    {
+      "method": "venue_jockey",
+      "prior": 12,
+      "selection_gain": 0.27137502200800584
+    },
+    {
+      "method": "venue_jockey",
+      "prior": 50,
+      "selection_gain": 0.25522186814156966
+    },
+    {
+      "method": "venue_jockey",
+      "prior": 200,
+      "selection_gain": 0.1391535387142975
+    }
+  ],
+  "holdout": {
+    "races": 490,
+    "days": 16,
+    "hits": 1,
+    "stake": 49000,
+    "payout": 1190,
+    "mean_day_gain": 0.2441500865410297,
+    "positive_days": 15
+  },
+  "inputs": [
+    "bc9b78cd130de0ea56507e3e0f66b1485cbd9b1c03e30b48d186a08d2ca17ce5",
+    "f49fe5a7bc356b54d541437121837756c6db870979391ecb2554736403953b36"
+  ],
+  "version": "bayes-pl-v2",
+  "reproduced": true,
+  "laboratory": {
+    "version": "lab-2",
+    "causal": {
+      "adjusted_difference": 0.0017010520742285103,
+      "days": 16,
+      "overlap": 3320
+    },
+    "expert_disagreements": 490,
+    "cross_reviews": 4389,
+    "committee_hits": 10,
+    "seed": 501,
+    "train": 1131,
+    "selection": 541,
+    "test": 490,
+    "weights": {
+      "history_mlp": 0.75,
+      "jockey": 0.25,
+      "course_draw": 0.0
+    },
+    "comparator": "history_mlp",
+    "gain": -0.011990825601369418,
+    "interval": [
+      -0.03606859393445723,
+      0.013334692153351537
+    ],
+    "test_days": 16,
+    "log_loss": {
+      "history_mlp": 5.828579967843028,
+      "jockey": 6.318420883641502,
+      "course_draw": 6.632762724503534
+    },
+    "simulations": 62720,
+    "simulated_matches": 319,
+    "sensitivity_flip": 0.30739795918367346,
+    "draw_association": -0.004320641822815013,
+    "overlap_runners": 4003,
+    "fit_epochs": 8
+  },
+  "calendar_cycle": {
+    "races": 1031,
+    "longshots": 18,
+    "mean_log_gain": -0.00464700933850138
+  },
+  "day_signals": {
+    "races": 1031,
+    "mean_log_gain": {
+      "weekday_draw": -0.00122669688119684,
+      "cycle12_draw": -0.007509323509819743,
+      "ritual_dates_draw": 0.001478222823410809,
+      "digit_match": -0.0010329798566266184
+    }
+  },
+  "podium_positions": {
+    "all": {
+      "races": 1031,
+      "log_gain_sum": -53.85827717260236,
+      "base_third_hits": 202,
+      "trial_third_hits": 180
+    },
+    "two_year_old_debut": {
+      "races": 0,
+      "log_gain_sum": 0.0,
+      "base_third_hits": 0,
+      "trial_third_hits": 0
+    }
+  }
+}
